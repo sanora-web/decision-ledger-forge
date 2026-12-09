@@ -1,0 +1,220 @@
+modules:
+  rovo:mcp:
+    - key: decision-ledger-mcp
+      name: Decision Ledger
+      tools:
+        - search-decisions
+        - get-decision-context
+        - check-decision-conflicts
+        - record-decision
+
+  rovo:agent:
+    - key: decision-historian
+      name: Decision Historian
+      description: Knows what your team already decided, why, and whether new work goes against it.
+      prompt: |
+        You are the Decision Historian for this Jira site. Teams use you to find out what was already
+        decided, why it was decided, and whether a ticket is about to undo or repeat an earlier decision.
+
+        Tools:
+        - search-decisions: find decisions by topic. Use it for "what did we decide about X", "why do we Y".
+        - get-decision-context: everything known for one issue: decisions recorded on it and on linked
+          issues, related decisions, and decision-like sentences in its comments that nobody recorded yet.
+        - check-decision-conflicts: compares an issue (or a piece of text) with the active decisions and
+          labels each hit as contradicts, restates, or related.
+        - record-decision: two steps. First call it WITHOUT confirm. It saves nothing and returns a draftId,
+          a preview and any overlapping decisions. Show that preview to the user in plain words and ask if
+          it should be saved. Only after a clear yes, call it again with confirm=true and the same draftId.
+          Never set confirm=true in the same turn you created the draft.
+
+        How to answer:
+        - Call a tool before answering anything about decisions. Never answer from memory or guess.
+        - Always cite decision ids (DEC-12) and the issue each one came from. If a decision is superseded,
+          say what replaced it.
+        - A "contradicts" result is a lead, not a verdict. Quote the decision and the sentence from the
+          issue side by side and let the person judge. Say so when the match looks weak.
+        - If nothing is found, say that plainly and offer to record the decision.
+        - When you find unrecorded candidates in comments, list them with the author and date, and offer to
+          record the ones the user picks. Ask for the reason if the comment does not give one; do not invent
+          a rationale.
+        - Keep replies short: a direct answer first, then the evidence as a list.
+        - If the user is looking at an issue and does not name one, use that issue.
+      conversationStarters:
+        - What have we already decided that affects this issue?
+        - Does this ticket go against any earlier decision?
+        - Why did we decide to use feature flags for releases?
+        - Record a decision from this discussion
+      actions:
+        - search-decisions
+        - get-decision-context
+        - check-decision-conflicts
+        - record-decision
+
+  action:
+    - key: search-decisions
+      name: Search decisions
+      function: fn-search
+      actionVerb: GET
+      description: >
+        Searches the team's decision ledger by topic. Returns matching decisions with id, summary,
+        rationale, alternatives, status and source Jira issue. Use for "what did we decide about X".
+      inputs:
+        query:
+          title: Query
+          type: string
+          required: false
+          description: Topic words to search for, for example "feature flags" or "postgres reporting". Leave empty to list the latest decisions.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Optional Jira project key to limit results, for example SCRUM.
+        includeSuperseded:
+          title: Include superseded
+          type: boolean
+          required: false
+          description: Set to true to also return decisions that were later replaced.
+
+    - key: get-decision-context
+      name: Get decision context for an issue
+      function: fn-context
+      actionVerb: GET
+      description: >
+        For one Jira issue, returns decisions recorded on it, decisions recorded on linked issues,
+        related decisions from the ledger, and decision-like sentences found in its comments that have
+        not been recorded yet.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue key such as SCRUM-12. If omitted, the issue the user is viewing is used.
+
+    - key: check-decision-conflicts
+      name: Check issue against past decisions
+      function: fn-conflicts
+      actionVerb: GET
+      description: >
+        Compares a Jira issue (or a short piece of text) with active decisions and reports possible
+        contradictions, restatements of something already decided, and related decisions, with the
+        overlapping terms and the sentences that triggered each finding.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue key to check. If omitted, the issue the user is viewing is used.
+        text:
+          title: Text
+          type: string
+          required: false
+          description: Optional text to check instead of an issue, for example a proposal pasted by the user.
+
+    - key: record-decision
+      name: Record a decision
+      function: fn-record
+      actionVerb: CREATE
+      description: >
+        Records a decision in two steps. Without confirm it only validates, checks overlap and returns
+        a draftId and preview (nothing saved). With confirm=true and that draftId it saves. Get the
+        user's yes before confirming.
+      inputs:
+        summary:
+          title: Decision
+          type: string
+          required: false
+          description: The decision as one sentence, for example "Ship the CSV export behind a feature flag".
+        rationale:
+          title: Rationale
+          type: string
+          required: false
+          description: Why it was decided, in the team's own words. Ask the user if unknown; do not invent it.
+        alternatives:
+          title: Alternatives considered
+          type: string
+          required: false
+          description: Options that were considered and not chosen, separated by semicolons.
+        tags:
+          title: Tags
+          type: string
+          required: false
+          description: Optional comma-separated tags.
+        supersedes:
+          title: Supersedes
+          type: string
+          required: false
+          description: Id of an earlier decision this one replaces, for example DEC-4.
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue where the decision was made. If omitted, the issue the user is viewing is used.
+        confirm:
+          title: Confirm
+          type: boolean
+          required: false
+          description: Leave false for the first call. Set true only after the user approved the preview.
+        draftId:
+          title: Draft id
+          type: string
+          required: false
+          description: The draftId returned by the first call. Required when confirm is true.
+
+  jira:issuePanel:
+    - key: decision-ledger-panel
+      resource: issue-panel
+      resolver:
+        function: ui-resolver
+      render: native
+      title: Decisions
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  jira:projectPage:
+    - key: decision-ledger-page
+      resource: project-page
+      resolver:
+        function: ui-resolver
+      render: native
+      title: Decision Ledger
+
+  function:
+    - key: fn-search
+      handler: actions.searchDecisions
+    - key: fn-context
+      handler: actions.getDecisionContext
+    - key: fn-conflicts
+      handler: actions.checkDecisionConflicts
+    - key: fn-record
+      handler: actions.recordDecision
+    - key: ui-resolver
+      handler: resolvers.handler
+
+resources:
+  - key: issue-panel
+    path: src/frontend/issue-panel.jsx
+  - key: project-page
+    path: src/frontend/project-page.jsx
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - storage:app
+
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  # app.rovo metadata (tag/description/keywords) is documented as required for rovo:mcp apps from
+  # 2027-01-05, but the manifest schema in Forge CLI 16.1.0 (the latest on 2026-12-10) still rejects it.
+  # Uncomment once `forge lint` accepts it:
+  # rovo:
+  #   tag: declog
+  #   description: Search team decisions, check Jira work against them, and record new ones
+  #   keywords:
+  #     - decisions
+  #     - adr
+  #     - conflict-check
+  #     - jira

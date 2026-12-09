@@ -1,0 +1,86 @@
+1
+00:00:00,500 --> 00:00:06,500
+Teams decide things in Jira comments.
+Then the thread gets buried.
+
+2
+00:00:14,500 --> 00:00:23,500
+Months later, a ticket reopens a closed question.
+Nobody remembers why we said no.
+
+3
+00:00:28,500 --> 00:00:40,000
+Decision Ledger
+A Forge app that remembers what you decided, and why.
+
+4
+00:00:43,000 --> 00:00:50,000
+The issue panel warns before work starts.
+
+5
+00:00:50,500 --> 00:01:08,000
+DEC-2 is flagged: this ticket proposes MongoDB,
+which DEC-2 already considered and rejected.
+
+6
+00:01:15,500 --> 00:01:27,000
+Every flag shows its reason
+and the sentence behind it.
+
+7
+00:01:27,500 --> 00:01:38,500
+It's a deterministic check in a Forge function.
+No LLM involved.
+
+8
+00:01:40,500 --> 00:01:52,000
+A decision written in a normal comment...
+
+9
+00:01:52,500 --> 00:02:03,500
+...is picked up as not yet recorded.
+
+10
+00:02:06,000 --> 00:02:20,000
+Preview first.
+Nothing is saved until you confirm.
+
+11
+00:02:20,500 --> 00:02:33,500
+Saved as DEC-5, linked back on the issue.
+
+12
+00:02:36,000 --> 00:02:49,000
+Same ledger in Rovo: the Decision Historian agent
+(rovo:agent) works from the same four actions.
+
+13
+00:02:49,500 --> 00:03:03,500
+It cites DEC-2 and the issue it came from.
+
+14
+00:03:06,000 --> 00:03:19,000
+Writing needs a preview and a yes.
+
+15
+00:03:19,500 --> 00:03:33,500
+The app enforces it with a draft id,
+not just the prompt.
+
+16
+00:03:36,000 --> 00:03:50,000
+The same four actions are MCP tools (rovo:mcp).
+
+17
+00:03:50,500 --> 00:04:04,000
+Any MCP client can use them,
+as the signed-in user.
+
+18
+00:04:06,000 --> 00:04:13,000
+Decisions keep their reasons.
+Replaced ones stay as history.
+
+19
+00:04:13,500 --> 00:04:19,500
+Built on Forge: UI Kit, KVS, rovo:agent, rovo:mcp.
