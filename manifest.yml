@@ -202,7 +202,7 @@ permissions:
     - storage:app
 
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/542e5c77-8370-47bf-b014-6c74907a285c
   runtime:
     name: nodejs24.x
     memoryMB: 256

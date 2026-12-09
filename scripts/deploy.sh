@@ -24,12 +24,14 @@ step_check()     { npm test --silent && npm run -s check-manifest; }
 step_lint()      { run forge lint --non-interactive; }
 step_register()  {
   if has_real_app_id; then echo "manifest.yml already has an app id, skipping register."; return; fi
-  run forge register decision-ledger --non-interactive --accept-terms --personal
+  # A Developer Space is required first (free): forge developer-spaces create <name> --non-interactive
+  # then pass its id: DEV_SPACE_ID=<id> ./scripts/deploy.sh register
+  run forge register decision-ledger --non-interactive --accept-terms -s "${DEV_SPACE_ID:?set DEV_SPACE_ID}"
 }
 step_provision() { run forge site provision --non-interactive; }
 step_deploy()    { run forge deploy --non-interactive -e development; }
 step_install()   {
-  # Installs onto the provisioned demo site. Use FORGE_SITE=<name>.atlassian.net to target another site.
+  # Installs onto the provisioned demo site. (--demo-site is not what we used; we passed --site <demo>.atlassian.net.) Use FORGE_SITE=<name>.atlassian.net to target another site.
   if [ -n "${FORGE_SITE:-}" ]; then
     run forge install --non-interactive -e development --product Jira --site "$FORGE_SITE" --confirm-scopes
   else
