@@ -38,7 +38,7 @@ Notes for the edit
 
 ## Capturing and assembling on the box
 
-The recording and assembly tools live outside this repository, in `/workspace/contests/codegeist-2026/video-tools` (`rec_start.sh`, `rec_stop.sh`, `fit_window.sh`, `make_mcp_terminal.py`, `make_cards.py`, `assemble.sh`, `scenes.conf`). The per-scene clip names, lengths and steps are in `devpost/SHOT_LIST.md`.
+A copy of the assembly scripts (clip ranges, speed-ups, holds, blur, burned-in captions) is in `docs/video/`; the working copy used for recording lives outside this repository, in `/workspace/contests/codegeist-2026/video-tools` (`rec_start.sh`, `rec_stop.sh`, `fit_window.sh`, `make_mcp_terminal.py`, `make_cards.py`, `assemble.sh`, `scenes.conf`). The per-scene clip names, lengths and steps are in `devpost/SHOT_LIST.md`.
 
 - The browser runs on X display :83 and is captured with ffmpeg `x11grab` at 1920x1080, 20 fps, CRF 28, no audio.
 - The title card, the MCP terminal replay (real output of the 2026-12-12 run) and the end card are rendered by script.

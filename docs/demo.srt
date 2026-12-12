@@ -1,87 +1,143 @@
 1
-00:00:00,500 --> 00:00:06,500
-Teams decide things in Jira comments.
-Then the thread gets buried.
+00:00:00,800 --> 00:00:07,300
+An older ticket in the project:
+the reporting system is slow.
 
 2
-00:00:14,500 --> 00:00:23,500
-Months later, a ticket reopens a closed question.
-Nobody remembers why we said no.
+00:00:07,800 --> 00:00:14,500
+Choices made in a thread like this
+are easy to lose.
 
 3
-00:00:28,500 --> 00:00:40,000
-Decision Ledger
-A Forge app that remembers what you decided, and why.
+00:00:15,500 --> 00:00:23,500
+Later, a new ticket proposes moving
+the reporting service to MongoDB.
 
 4
-00:00:43,000 --> 00:00:50,000
-The issue panel warns before work starts.
+00:00:38,500 --> 00:00:44,500
+Open the ticket and the Decisions panel
+warns before any work starts.
 
 5
-00:00:50,500 --> 00:01:08,000
-DEC-2 is flagged: this ticket proposes MongoDB,
-which DEC-2 already considered and rejected.
+00:00:45,000 --> 00:00:52,500
+DEC-2 (a sample decision) keeps Postgres
+and considered MongoDB. It is marked "May contradict".
 
 6
-00:01:15,500 --> 00:01:27,000
-Every flag shows its reason
-and the sentence behind it.
+00:00:54,000 --> 00:00:59,000
+Every flag shows the reason
+and what was considered.
 
 7
-00:01:27,500 --> 00:01:38,500
-It's a deterministic check in a Forge function.
-No LLM involved.
+00:00:59,500 --> 00:01:03,500
+And the sentence in this ticket
+that triggered it.
 
 8
-00:01:40,500 --> 00:01:52,000
-A decision written in a normal comment...
+00:01:04,000 --> 00:01:07,900
+The check is rule-based code in a
+Forge function. No LLM.
 
 9
-00:01:52,500 --> 00:02:03,500
-...is picked up as not yet recorded.
+00:01:08,500 --> 00:01:15,500
+A decision written in an ordinary
+Jira comment...
 
 10
-00:02:06,000 --> 00:02:20,000
-Preview first.
-Nothing is saved until you confirm.
+00:01:17,000 --> 00:01:25,000
+We save the comment, then press Refresh
+in the Decisions panel.
 
 11
-00:02:20,500 --> 00:02:33,500
-Saved as DEC-5, linked back on the issue.
+00:01:27,000 --> 00:01:31,800
+"Found in comments, not in the
+ledger yet."
 
 12
-00:02:36,000 --> 00:02:49,000
-Same ledger in Rovo: the Decision Historian agent
-(rovo:agent) works from the same four actions.
+00:01:32,500 --> 00:01:39,500
+Add to ledger opens a form
+filled in from the comment.
 
 13
-00:02:49,500 --> 00:03:03,500
-It cites DEC-2 with its reason
-and the options that were rejected.
+00:01:40,000 --> 00:01:46,500
+Preview first: "No overlapping decisions found."
+Nothing is saved yet.
 
 14
-00:03:06,000 --> 00:03:19,000
-Writing needs a preview and a yes.
+00:01:47,000 --> 00:01:53,500
+Save to ledger.
+It is recorded as DEC-5.
 
 15
-00:03:19,500 --> 00:03:33,500
-The app enforces it with a draft id,
-not just the prompt.
+00:01:56,000 --> 00:02:06,500
+The issue gets a comment:
+"Recorded in Decision Ledger as DEC-5."
 
 16
-00:03:36,000 --> 00:03:50,000
-The same four actions are MCP tools (rovo:mcp).
+00:02:07,500 --> 00:02:13,500
+The project page lists every decision, newest first,
+with a "Show superseded" switch for replaced ones.
 
 17
-00:03:50,500 --> 00:04:04,000
-An external MCP client signs in
-and calls them as that user.
+00:02:14,000 --> 00:02:20,000
+Each entry keeps its reason, and a link
+to replace it with a new decision.
 
 18
-00:04:06,000 --> 00:04:13,000
-Decisions keep their reasons.
-Replaced ones stay as history.
+00:02:21,000 --> 00:02:27,500
+In Rovo, the Decision Historian agent
+reads the same ledger.
 
 19
-00:04:13,500 --> 00:04:19,500
-Built on Forge: UI Kit, KVS, rovo:agent, rovo:mcp.
+00:02:28,000 --> 00:02:35,000
+We ask: "Does this ticket go against
+anything we decided?"
+
+20
+00:02:36,000 --> 00:02:44,000
+It answers with DEC-2: the reason
+and the alternatives considered.
+
+21
+00:02:45,000 --> 00:02:51,500
+Next, we ask it to record a decision:
+the mobile API uses semantic versioning.
+
+22
+00:02:53,000 --> 00:02:59,000
+A review card appears with Confirm: false.
+We click Confirm selected.
+
+23
+00:03:00,200 --> 00:03:09,500
+The agent previews it and lists DEC-4 (REST for
+the mobile API) as related. It asks: record this?
+
+24
+00:03:10,000 --> 00:03:19,800
+We answer "Can you record it now?"
+A second card appears: Confirm: true, with a draft id.
+
+25
+00:03:20,400 --> 00:03:29,000
+After Confirm, the agent replies:
+"Recorded as DEC-7."
+
+26
+00:03:30,000 --> 00:03:34,100
+Admin page: "Expose tools to
+MCP-compatible apps" is Enabled.
+
+27
+00:03:34,800 --> 00:03:42,500
+[bottom] A script using the official MCP Python SDK
+calls the app's tools. (Replay of a real run.)
+
+28
+00:03:45,000 --> 00:03:52,500
+[bottom] search-decisions finds DEC-2.
+
+29
+00:03:53,500 --> 00:04:00,100
+[bottom] check-decision-conflicts flags DEC-2
+for "Migrate the reporting service to MongoDB".
