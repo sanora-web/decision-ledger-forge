@@ -40,17 +40,23 @@ You can skip this and record your own, but the steps below assume the examples a
 
    For the last one the agent should show you a preview and ask before saving. Say yes and it saves; say no and nothing is written.
 
-## 5. MCP tools (optional)
+## 5. Connect from an MCP client (optional)
 
-**In Rovo Studio:** create a custom agent, open **Tools → Add tools → Connected apps → Decision Ledger**, and add the four tools.
+What we verified (2026-12-12, Forge demo site):
+- External MCP: the official MCP Python SDK client completed the OAuth 2.1 consent, listed all four tools, and ran `search-decisions` ("database" → DEC-2) and `check-decision-conflicts` ("Migrate the reporting service to MongoDB" → `possible_conflict`, contradicts DEC-2).
+- Rovo: the app's own **Decision Historian** agent (section 4).
+- Not tested: a Rovo Studio custom agent using the tools, and clients other than the Python SDK.
 
-**From an external MCP client** (Claude, Cursor, etc.):
+Steps:
+1. A site admin goes to Atlassian Administration → **Apps → Sites → your site → Connected apps → Decision Ledger** → app details and clicks **Enable tools** ("Expose tools to MCP-compatible apps"). It is off by default and set per site; there are no per-tool checkboxes.
+2. Add `https://mcp.atlassian.com/forge/542e5c77-8370-47bf-b014-6c74907a285c` to your client as a remote MCP server.
+3. Approve the OAuth screen and pick your site. Then ask, for example, "search the decision ledger for database".
 
-1. In Atlassian Administration go to **Apps → Sites → your site → Connected apps → Decision Ledger**, open the app details (the page with `?product=jira`) and, in the **Tools** section, turn on **Expose tools to MCP-compatible apps** (a button labelled *Enable tools*). External exposure is off by default and set per site.
-2. Add `https://mcp.atlassian.com/forge/<appId>` to your client as a remote MCP server. The app id is in the Devpost submission.
-3. Approve the OAuth screen and pick your site. If the first tool call answers "User consent required", open the Rovo chat once, ask **Decision Historian** a question (this sets up the app's own consent), and call the tool again. Then ask the client, for example, "search the decision ledger for feature flags".
+If the first tool call answers "User consent required", open Rovo chat once, ask **Decision Historian** a question, and call the tool again (reported by other developers on the Atlassian community).
 
-`scripts/mcp_smoke.py` is a small test client (official MCP Python SDK) that does the OAuth flow, lists the tools and can call one.
+To try it without a client app, `scripts/mcp_smoke_wait.py` (Python, `pip install mcp`) starts a localhost callback on port 8765, prints the authorization URL into a file, waits for you to approve in a browser, then lists the tools and runs the two calls above.
+
+Rovo Studio route (documented by Atlassian, not tested by us): create a custom agent, **Tools → Add tools → Connected apps → Decision Ledger**.
 
 `skills/decision-ledger/SKILL.md` in the repository can be dropped into a client that supports skill files, so the agent knows to preview before it writes.
 

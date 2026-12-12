@@ -7,8 +7,8 @@ Most teams make decisions in Jira comments. "Decision: keep Postgres for reporti
 Decision Ledger keeps those decisions in one place, with the reason, the options that lost, and the issue they came from. It then uses that record in three places:
 
 - **On every Jira issue**, a *Decisions* panel shows what was decided on this issue, picks up decision-like sentences from the comments that nobody has recorded yet, and warns when the issue looks like it contradicts or repeats an earlier decision.
-- **In Rovo**, the *Decision Historian* agent answers "what did we decide about X and why?" and "does this ticket go against anything?", always citing decision ids and source issues.
-- **In any MCP client**, the same four tools are exposed through the Atlassian MCP server (`rovo:mcp`), so Rovo Studio agents, Claude, Cursor and similar tools can query and update the ledger.
+- **In Rovo**, the *Decision Historian* agent answers "what did we decide about X and why?" and "does this ticket go against anything?", always citing decision ids, and a source issue (with a link) only when the decision has one.
+- **In MCP clients**, the same four tools are exposed through the Atlassian MCP server (`rovo:mcp`). We tested this with the official MCP Python SDK client (OAuth 2.1 consent, tool list, two tool calls). We did not test Claude, Cursor or a Rovo Studio custom agent.
 
 Category: **Apps for Software Teams**. Bonus categories: **Best app with Atlassian MCP** (`rovo:mcp`) and **Best Agents** (`rovo:agent` + reusable `action` modules).
 
@@ -77,7 +77,15 @@ forge install --demo-site    # or: forge install --site <your-site>.atlassian.ne
 
 Then open any Jira issue and look for the **Decisions** panel, or open Rovo chat and pick **Decision Historian**.
 
-To use the tools from an outside MCP client, a site admin first enables them under Atlassian Administration → Apps → Sites → *your site* → Connected apps → Decision Ledger. The endpoint is `https://mcp.atlassian.com/forge/<appId>` (the UUID part of `app.id`). See `skills/decision-ledger/SKILL.md` for how an agent should use the tools.
+## Connect from an MCP client
+
+Verified on 2026-12-12 against a Forge demo site: the official MCP Python SDK client signed in through the OAuth 2.1 consent screen, `tools/list` returned the four tools, `search-decisions` with "database" returned DEC-2, and `check-decision-conflicts` on "Migrate the reporting service to MongoDB" returned `possible_conflict` (contradicts DEC-2). The Rovo agent works through the app's own *Decision Historian*. Using the tools from a Rovo Studio custom agent has not been tested.
+
+1. A site admin turns the tools on: Atlassian Administration → Apps → Sites → *your site* → Connected apps → Decision Ledger → app details → **Enable tools** ("Expose tools to MCP-compatible apps"). It is off by default and set per site. There are no per-tool checkboxes.
+2. Add the endpoint to your client as a remote MCP server: `https://mcp.atlassian.com/forge/<appId>` (the UUID part of `app.id` in `manifest.yml`, currently `542e5c77-8370-47bf-b014-6c74907a285c`).
+3. Approve the consent screen and pick the site. Tools run as the signed-in user.
+
+`scripts/mcp_smoke.py` and `scripts/mcp_smoke_wait.py` are the test clients used above. See `skills/decision-ledger/SKILL.md` for how an agent should use the tools. The MCP features are Preview in Forge.
 
 ## Limits worth knowing
 

@@ -74,8 +74,8 @@ The same four actions are MCP tools (rovo:mcp).
 
 17
 00:03:50,500 --> 00:04:04,000
-Any MCP client can use them,
-as the signed-in user.
+An external MCP client signs in
+and calls them as that user.
 
 18
 00:04:06,000 --> 00:04:13,000
