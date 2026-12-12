@@ -8,9 +8,9 @@ Because nothing is spoken, every scene needs the cursor to move slowly and to pa
 
 ## Prep (on the demo site, before recording)
 - App installed, four example decisions loaded (Apps → Decision Ledger → "Add four example decisions").
-- Issue SCRUM-12 "Migrate the reporting service to MongoDB" created with the description from `docs/TESTING.md`.
-- Rovo chat open on SCRUM-12 with the agent Decision Historian selected.
-- External MCP tools enabled by the site admin; an MCP client (Claude Desktop or MCP Inspector) already connected to the app's endpoint.
+- Issue MSD-19 "Migrate the reporting service to MongoDB" exists on the demo site (project MSD), with the description from `docs/TESTING.md`.
+- Rovo chat open on MSD-19 with the agent Decision Historian selected.
+- Scene 10 depends on what is verified. Option A (only if the admin "Enable tools" toggle and the external client both worked): external MCP client connected to the app's endpoint. Option B (works through the Rovo Studio path in the Forge docs): a Rovo Studio custom agent that has the Decision Ledger tools added under Tools → Connected apps. Pick one and change the scene 10 caption in `demo.srt` to match; do not claim "any MCP client" for Option B.
 - Browser at 1920×1080, zoom 110%, bookmarks bar hidden, notifications off.
 
 ## Scenes, on-screen captions and timing
@@ -20,11 +20,11 @@ Because nothing is spoken, every scene needs the cursor to move slowly and to pa
 | 1 | 0:00–0:14 | Old Jira issue, long comment thread scrolling | "Teams decide things in Jira comments." / "Then the thread gets buried." |
 | 2 | 0:14–0:28 | New ticket: "Migrate the reporting service to MongoDB" | "Months later: a ticket reopens a closed question." / "Nobody remembers why we said no." |
 | 3 | 0:28–0:42 | Title card: Decision Ledger (static, plain background) | "Decision Ledger" / "A Forge app that remembers what you decided, and why." |
-| 4 | 0:42–1:15 | Open SCRUM-12, open the Decisions panel, warning appears | "The issue panel warns before work starts." / "DEC-2 flagged: this ticket proposes MongoDB," / "which DEC-2 already considered and rejected." |
+| 4 | 0:42–1:15 | Open MSD-19, open the Decisions panel, warning appears | "The issue panel warns before work starts." / "DEC-2 flagged: this ticket proposes MongoDB," / "which DEC-2 already considered and rejected." |
 | 5 | 1:15–1:40 | Zoom on the evidence line and the card ("Why", "Considered") | "Every flag shows its reason and the sentence behind it." / "It's a deterministic check in a Forge function. No LLM." |
 | 6 | 1:40–2:05 | Add the comment "Decision: run the slow reports from a read replica because…", click Refresh | "A decision written in a normal comment..." / "...is picked up as not yet recorded." |
 | 7 | 2:05–2:35 | Add to ledger → Preview → Save; show the new comment on the issue | "Preview first. Nothing is saved until you confirm." / "Saved as DEC-5, linked back on the issue." |
-| 8 | 2:35–3:05 | Rovo chat: "Does this ticket go against anything we decided?" → answer with DEC-2 | "Same ledger in Rovo: the Decision Historian agent" / "(rovo:agent) cites DEC-2 and the issue it came from." |
+| 8 | 2:35–3:05 | Rovo chat: "Does this ticket go against anything we decided?" → answer with DEC-2 | "Same ledger in Rovo: the Decision Historian agent" / "(rovo:agent) cites DEC-2 with its reason and the rejected options." |
 | 9 | 3:05–3:35 | Rovo chat: "Record that we freeze deploys during the last two days of a sprint, because QA needs a stable build." → preview → "yes" → DEC-6 | "Writing needs a preview and a yes." / "The app enforces it with a draft id, not just the prompt." |
 | 10 | 3:35–4:05 | Admin → Connected apps → Decision Ledger (2 s), then MCP client: "search the decision ledger for feature flags" | "The same four actions are MCP tools (rovo:mcp)." / "Any MCP client can use them, as the signed-in user." |
 | 11 | 4:05–4:20 | Project page with ledger, "Show superseded" on | "Decisions keep their reasons. Replaced ones stay as history." / "Built on Forge: UI Kit, KVS, rovo:agent, rovo:mcp." |

@@ -46,9 +46,11 @@ You can skip this and record your own, but the steps below assume the examples a
 
 **From an external MCP client** (Claude, Cursor, etc.):
 
-1. In Atlassian Administration go to **Apps → Sites → your site → Connected apps → Decision Ledger**, open the app details and turn on the tools.
+1. In Atlassian Administration go to **Apps → Sites → your site → Connected apps → Decision Ledger**, open the app details (the page with `?product=jira`) and, in the **Tools** section, turn on **Expose tools to MCP-compatible apps** (a button labelled *Enable tools*). External exposure is off by default and set per site.
 2. Add `https://mcp.atlassian.com/forge/<appId>` to your client as a remote MCP server. The app id is in the Devpost submission.
-3. Approve the OAuth screen and pick your site. Then ask the client, for example, "search the decision ledger for feature flags".
+3. Approve the OAuth screen and pick your site. If the first tool call answers "User consent required", open the Rovo chat once, ask **Decision Historian** a question (this sets up the app's own consent), and call the tool again. Then ask the client, for example, "search the decision ledger for feature flags".
+
+`scripts/mcp_smoke.py` is a small test client (official MCP Python SDK) that does the OAuth flow, lists the tools and can call one.
 
 `skills/decision-ledger/SKILL.md` in the repository can be dropped into a client that supports skill files, so the agent knows to preview before it writes.
 

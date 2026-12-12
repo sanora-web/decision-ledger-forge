@@ -56,7 +56,8 @@ Same ledger in Rovo: the Decision Historian agent
 
 13
 00:02:49,500 --> 00:03:03,500
-It cites DEC-2 and the issue it came from.
+It cites DEC-2 with its reason
+and the options that were rejected.
 
 14
 00:03:06,000 --> 00:03:19,000
