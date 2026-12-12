@@ -119,3 +119,60 @@ test('seedSamples fills an empty ledger once', async () => {
   assert.equal(res.verdict, 'possible_conflict');
   assert.deepEqual(res.findings.filter((f) => f.kind === 'contradicts').map((f) => f.decision.id).sort(), ['DEC-1', 'DEC-3']);
 });
+
+// ---- source links: never invent an issue key or URL ----
+import { brief, SAMPLE_DECISIONS, seedSamples } from '../src/service.js';
+
+test('brief: no source issue means no link, and samples say so', () => {
+  const sample = brief({ id: 'DEC-2', summary: 's', issueKey: null, sourceType: 'sample' }, 'https://x.atlassian.net');
+  assert.equal(sample.source.issueKey, null);
+  assert.equal(sample.source.url, undefined);
+  assert.match(sample.source.note, /sample/i);
+  const manual = brief({ id: 'DEC-5', summary: 's', issueKey: null, sourceType: 'manual' }, 'https://x.atlassian.net');
+  assert.equal(manual.source.url, undefined);
+  assert.match(manual.source.note, /no source issue/);
+});
+
+test('brief: link only for a real issue key and a known base URL', () => {
+  const d = { id: 'DEC-1', summary: 's', issueKey: 'SCRUM-7', sourceType: 'agent' };
+  assert.equal(brief(d, 'https://x.atlassian.net/').source.url, 'https://x.atlassian.net/browse/SCRUM-7');
+  assert.equal(brief(d).source.url, undefined, 'without a base URL there is no link');
+  assert.equal(brief(d).source.issueKey, 'SCRUM-7');
+});
+
+test('search results carry source.url from the site base URL, only for decisions with an issue', async () => {
+  const jira = {
+    async getIssue(k) { return RAW[k] ? toIssue(RAW[k]) : null; },
+    async getBaseUrl() { return 'https://demo.atlassian.net'; }
+  };
+  const ledger = createLedger(memoryStore(), { newDraftId: () => 'd1' });
+  const service = createService({ ledger, jira });
+  await seedSamples(ledger, 'SCRUM', 'acc');
+  const res = await service.search({ query: 'postgres database' });
+  assert.ok(res.decisions.length);
+  for (const d of res.decisions) {
+    assert.equal(d.source.issueKey, null);
+    assert.equal(d.source.url, undefined);
+    assert.match(d.source.note, /sample/);
+    assert.equal(d.source.type, 'sample');
+  }
+  assert.ok(SAMPLE_DECISIONS.length >= 4);
+});
+
+test('record: a made-up issue key is rejected instead of being stored', async () => {
+  const jira = { async getIssue(k) { return RAW[k] ? toIssue(RAW[k]) : null; }, async getBaseUrl() { return 'https://demo.atlassian.net'; } };
+  const ledger = createLedger(memoryStore(), { newDraftId: () => 'd2' });
+  const service = createService({ ledger, jira });
+  const r = await safely(() => service.record({ summary: 'Use queues for email sending', rationale: 'Retries without blocking requests', issueKey: 'MSD-1' }, 'acc'));
+  assert.equal(r.error, 'not_found');
+  assert.equal((await ledger.all()).length, 0);
+});
+
+test('search failure of getBaseUrl falls back to no link instead of failing', async () => {
+  const jira = { async getIssue() { return null; }, async getBaseUrl() { throw new Error('boom'); } };
+  const ledger = createLedger(memoryStore(), { newDraftId: () => 'd3' });
+  await seedSamples(ledger, 'SCRUM', 'acc');
+  const res = await createService({ ledger, jira }).search({ query: 'feature flags' });
+  assert.ok(res.count >= 1);
+  assert.equal(res.decisions[0].source.url, undefined);
+});

@@ -3,6 +3,13 @@ import api, { route } from '@forge/api';
 import { adfToText } from './core/text.js';
 
 export const jiraClient = {
+  async getBaseUrl() {
+    const res = await api.asApp().requestJira(route`/rest/api/3/serverInfo`);
+    if (!res.ok) return null;
+    const info = await res.json();
+    return info.baseUrl || null;
+  },
+
   async getIssue(issueKey) {
     const res = await api
       .asUser()

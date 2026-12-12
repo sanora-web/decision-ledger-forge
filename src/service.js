@@ -4,6 +4,14 @@ import { extractDecisionCandidates } from './core/extract.js';
 import { ISSUE_KEY, LedgerError } from './core/ledger.js';
 
 export function createService({ ledger, jira }) {
+  // The site base URL comes from the Jira API (never guessed). If it can't be read, links are left out.
+  let baseUrlPromise;
+  async function briefer() {
+    baseUrlPromise ||= Promise.resolve(jira.getBaseUrl ? jira.getBaseUrl() : null).catch(() => null);
+    const baseUrl = await baseUrlPromise;
+    return (d) => brief(d, baseUrl);
+  }
+
   async function loadIssue(issueKey) {
     if (!ISSUE_KEY.test(String(issueKey || ''))) throw new LedgerError('bad_issue', `"${issueKey}" is not a Jira issue key like PROJ-123.`);
     const issue = await jira.getIssue(issueKey);
@@ -18,6 +26,7 @@ export function createService({ ledger, jira }) {
   return {
     async search({ query, projectKey, includeSuperseded }) {
       const results = await ledger.search(query, { projectKey, includeSuperseded: toBool(includeSuperseded) });
+      const brief = await briefer();
       return {
         query: query || '',
         count: results.length,
@@ -26,6 +35,7 @@ export function createService({ ledger, jira }) {
     },
 
     async context({ issueKey }) {
+      const brief = await briefer();
       const issue = await loadIssue(issueKey);
       const linkedKeys = issue.links.map((l) => l.key);
       const recorded = await ledger.forIssues([issue.key]);
@@ -54,6 +64,7 @@ export function createService({ ledger, jira }) {
     },
 
     async conflicts({ issueKey, text }) {
+      const brief = await briefer();
       let subject;
       let body;
       if (text && String(text).trim()) {
@@ -81,6 +92,7 @@ export function createService({ ledger, jira }) {
     },
 
     async record(input, accountId) {
+      const brief = await briefer();
       if (toBool(input.confirm)) {
         if (!input.draftId) throw new LedgerError('no_draft', 'Call record-decision without confirm first, show the preview to the user, then confirm with the draftId you got back.');
         const decision = await ledger.commit(String(input.draftId), accountId);
@@ -91,6 +103,11 @@ export function createService({ ledger, jira }) {
             .catch(() => false);
         }
         return { status: 'recorded', decision: brief(decision), commentPosted };
+      }
+      if (input.issueKey) {
+        // The agent fills inputs from chat, so a made-up key must not end up on a decision.
+        const issue = await jira.getIssue(input.issueKey);
+        if (!issue) throw new LedgerError('not_found', `Issue ${input.issueKey} was not found, or you don't have permission to see it. Record the decision without an issue key, or use a key the user gave you.`);
       }
       const prepared = await ledger.prepare(input, accountId);
       return {
@@ -123,7 +140,12 @@ export async function seedSamples(ledger, projectKey, accountId) {
   return { seeded: out.length, ids: out.map((d) => d.id) };
 }
 
-export function brief(d) {
+// `source` is only filled in from stored data. A link exists only when the decision has a real issue key
+// and the site base URL is known. Samples and manual entries have no source issue and no link.
+export function brief(d, baseUrl) {
+  const source = d.issueKey
+    ? { type: d.sourceType || 'issue', issueKey: d.issueKey, ...(baseUrl ? { url: `${String(baseUrl).replace(/\/$/, '')}/browse/${d.issueKey}` } : {}) }
+    : { type: d.sourceType || 'manual', issueKey: null, note: d.sourceType === 'sample' ? 'Added as a sample decision; there is no source issue.' : 'Added by hand; there is no source issue.' };
   return {
     id: d.id,
     summary: d.summary,
@@ -133,6 +155,7 @@ export function brief(d) {
     supersedes: d.supersedes,
     supersededBy: d.supersededBy,
     issueKey: d.issueKey,
+    source,
     recordedAt: d.recordedAt
   };
 }

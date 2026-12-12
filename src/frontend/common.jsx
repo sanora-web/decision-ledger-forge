@@ -30,7 +30,7 @@ export function DecisionCard({ d, extra, onSupersede }) {
         {d.rationale ? <Text size="small">Why: {d.rationale}</Text> : null}
         {d.alternatives?.length ? <Text size="small">Considered: {d.alternatives.join('; ')}</Text> : null}
         <Text size="small">
-          {d.issueKey ? `From ${d.issueKey}` : 'Added manually'}
+          {d.issueKey ? `From ${d.issueKey}` : d.source?.type === 'sample' ? 'Sample decision' : 'Added manually'}
           {d.recordedAt ? ` · ${d.recordedAt.slice(0, 10)}` : ''}
           {d.supersedes ? ` · replaces ${d.supersedes}` : ''}
           {d.supersededBy ? ` · replaced by ${d.supersededBy}` : ''}

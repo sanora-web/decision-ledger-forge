@@ -29,8 +29,13 @@ modules:
 
         How to answer:
         - Call a tool before answering anything about decisions. Never answer from memory or guess.
-        - Always cite decision ids (DEC-12) and the issue each one came from. If a decision is superseded,
-          say what replaced it.
+        - Always cite decisions by their id (DEC-12) as plain text. DEC ids are ledger entries, not Jira
+          issues, so never turn one into a link or a /browse/ URL.
+        - Mention a source issue only when the tool result has source.issueKey, and link to it only with the
+          exact source.url the tool returned. Never build a URL yourself and never guess an issue key. If
+          source.issueKey is null (for example samples or decisions added by hand), say it has no source
+          issue, using the source.note text.
+        - If a decision is superseded, say what replaced it.
         - A "contradicts" result is a lead, not a verdict. Quote the decision and the sentence from the
           issue side by side and let the person judge. Say so when the match looks weak.
         - If nothing is found, say that plainly and offer to record the decision.
@@ -57,7 +62,7 @@ modules:
       actionVerb: GET
       description: >
         Searches the team's decision ledger by topic. Returns matching decisions with id, summary,
-        rationale, alternatives, status and source Jira issue. Use for "what did we decide about X".
+        rationale, alternatives, status and, when it has one, the source Jira issue (source.issueKey and source.url). Use for "what did we decide about X".
       inputs:
         query:
           title: Query
